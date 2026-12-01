@@ -1,0 +1,13 @@
+# One-click deploy: https://render.com/deploy?repo=https://github.com/Valgha/llm-gateway
+# Runs the zero-cost demo config (mock upstreams), so no API keys are needed.
+services:
+  - type: web
+    name: llm-gateway
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: GATEWAY_CONFIG_PATH
+        value: /app/gateway.demo.yaml
+      - key: GATEWAY_ADMIN_KEY
+        generateValue: true

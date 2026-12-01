@@ -76,6 +76,9 @@ should be rerun whenever the embedder or traffic mix changes. Full table: [bench
 
 ## Quick start
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Valgha/llm-gateway)
+deploys the zero-cost demo (mock upstreams, no API keys) on Render's free tier; open `/docs` and use `Bearer demo-key`.
+
 ```bash
 # Local (Python 3.11+, uv)
 uv sync
