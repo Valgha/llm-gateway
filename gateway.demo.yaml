@@ -1,0 +1,31 @@
+# Zero-cost demo: two mock upstreams (the primary fails 30% of the time) so fallback, the
+# circuit breaker and caching are all visible without any API key. Used by the public demo.
+
+providers:
+  - { name: primary, kind: mock, latency_ms: 700, failure_rate: 0.3 }
+  - { name: secondary, kind: mock, latency_ms: 1100 }
+
+routes:
+  - name: demo-model
+    targets:
+      - { provider: primary, model: mock-large }
+      - { provider: secondary, model: mock-small }
+
+pricing:
+  mock-large: { input: 2.50, output: 10.00 }
+  mock-small: { input: 0.15, output: 0.60 }
+
+cache:
+  embedder: hashing
+  similarity_threshold: 0.80
+  max_temperature: 0.5
+
+rate_limit:
+  backend: memory
+  requests_per_minute: 30
+  tokens_per_minute: 60000
+
+require_auth: true
+tenants:
+  - { name: demo, api_key: "demo-key" }
+  - { name: demo-admin, api_key: "${GATEWAY_ADMIN_KEY:-demo-admin-key}", admin: true }

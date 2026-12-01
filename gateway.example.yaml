@@ -1,0 +1,55 @@
+# Production-style config: OpenAI primary, Anthropic fallback, shared Redis rate limiting.
+# Secrets are referenced as ${ENV_VAR} and expanded at load time.
+
+providers:
+  - name: openai
+    kind: openai
+    api_key_env: OPENAI_API_KEY
+  - name: anthropic
+    kind: anthropic
+    api_key_env: ANTHROPIC_API_KEY
+
+routes:
+  # Clients call model="fast"; the gateway decides which upstream serves it.
+  - name: fast
+    targets:
+      - { provider: openai, model: gpt-4o-mini }
+      - { provider: anthropic, model: claude-3-5-haiku-latest }
+  - name: smart
+    targets:
+      - { provider: anthropic, model: claude-sonnet-4-5 }
+      - { provider: openai, model: gpt-4o }
+
+# USD per 1M tokens. Example values only: check your providers' current price sheets.
+pricing:
+  gpt-4o-mini: { input: 0.15, output: 0.60 }
+  gpt-4o: { input: 2.50, output: 10.00 }
+  claude-3-5-haiku-latest: { input: 0.80, output: 4.00 }
+  claude-sonnet-4-5: { input: 3.00, output: 15.00 }
+
+cache:
+  enabled: true
+  embedder: openai          # "hashing" = offline lexical matching, no API calls
+  embedding_provider: openai
+  embedding_model: text-embedding-3-small
+  similarity_threshold: 0.95
+  ttl_s: 3600
+  max_entries: 50000
+  max_temperature: 0.3
+
+rate_limit:
+  enabled: true
+  backend: redis            # set GATEWAY_REDIS_URL
+  requests_per_minute: 120
+  tokens_per_minute: 200000
+
+resilience:
+  max_retries_per_target: 1
+  backoff_base_s: 0.2
+  breaker_failure_threshold: 5
+  breaker_reset_s: 30
+
+tenants:
+  - { name: web-app, api_key: "${WEB_APP_KEY}", requests_per_minute: 600 }
+  - { name: batch-jobs, api_key: "${BATCH_KEY}", tokens_per_minute: 1000000 }
+  - { name: ops, api_key: "${ADMIN_KEY}", admin: true }
