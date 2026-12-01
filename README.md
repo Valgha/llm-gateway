@@ -5,6 +5,8 @@
 ![mypy](https://img.shields.io/badge/mypy-strict-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
+**Live demo:** [llm-gateway-vvfv.onrender.com/docs](https://llm-gateway-vvfv.onrender.com/docs) (mock upstreams, use `Bearer demo-key`; free tier, so the first request after idle takes ~30-60 s to wake up)
+
 An **OpenAI-compatible gateway** that sits between your applications and LLM providers and makes
 them cheaper, safer and more reliable to run in production:
 
