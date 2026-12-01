@@ -9,7 +9,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response, StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response, StreamingResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from redis.asyncio import Redis
 
@@ -81,7 +81,14 @@ def create_app(
     app = FastAPI(
         title="LLM Gateway",
         version=__version__,
-        description="OpenAI-compatible gateway with semantic caching, rate limiting and fallback.",
+        description=(
+            "OpenAI-compatible gateway with semantic caching, rate limiting and fallback. "
+            "Demo: call POST /v1/chat/completions with the header "
+            "`authorization: Bearer demo-key` and model `demo-model`. Send the same question "
+            "twice to see `x-gateway-cache: hit-exact`; the mock primary fails 30% of the time, "
+            "so watch `x-gateway-provider` switch to the fallback. "
+            "Source: https://github.com/Valgha/llm-gateway"
+        ),
         lifespan=lifespan,
     )
     app.state.service = service
@@ -129,6 +136,10 @@ def create_app(
             "object": "list",
             "data": [{"id": a, "object": "model", "owned_by": "gateway"} for a in router.aliases],
         }
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> RedirectResponse:
+        return RedirectResponse("docs")
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
