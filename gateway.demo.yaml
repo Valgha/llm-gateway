@@ -17,11 +17,11 @@ pricing:
 
 cache:
   embedder: hashing
-  similarity_threshold: 0.80
+  similarity_threshold: 0.95   # see bench/RESULTS.md: lower values serve wrong answers
   max_temperature: 0.5
 
 rate_limit:
-  backend: memory
+  backend: ${GATEWAY_RL_BACKEND:-memory}   # docker compose sets "redis"
   requests_per_minute: 30
   tokens_per_minute: 60000
 

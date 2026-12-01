@@ -1,0 +1,51 @@
+{
+  "title": "LLM Gateway",
+  "uid": "llm-gateway",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "type": "stat", "title": "Cache hit rate", "gridPos": { "x": 0, "y": 0, "w": 6, "h": 5 },
+      "datasource": { "uid": "prom" },
+      "fieldConfig": { "defaults": { "unit": "percentunit" } },
+      "targets": [{ "expr": "sum(rate(gateway_cache_lookups_total{result=~\"exact|semantic\"}[5m])) / sum(rate(gateway_cache_lookups_total{result!=\"bypass\"}[5m]))" }]
+    },
+    {
+      "type": "stat", "title": "Spend saved by cache (USD)", "gridPos": { "x": 6, "y": 0, "w": 6, "h": 5 },
+      "datasource": { "uid": "prom" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "decimals": 4 } },
+      "targets": [{ "expr": "sum(gateway_cost_saved_usd_total)" }]
+    },
+    {
+      "type": "stat", "title": "Upstream spend (USD)", "gridPos": { "x": 12, "y": 0, "w": 6, "h": 5 },
+      "datasource": { "uid": "prom" },
+      "fieldConfig": { "defaults": { "unit": "currencyUSD", "decimals": 4 } },
+      "targets": [{ "expr": "sum(gateway_cost_usd_total)" }]
+    },
+    {
+      "type": "stat", "title": "Rate-limited (5m)", "gridPos": { "x": 18, "y": 0, "w": 6, "h": 5 },
+      "datasource": { "uid": "prom" },
+      "targets": [{ "expr": "sum(increase(gateway_rate_limited_total[5m]))" }]
+    },
+    {
+      "type": "timeseries", "title": "p95 latency by cache result", "gridPos": { "x": 0, "y": 5, "w": 12, "h": 8 },
+      "datasource": { "uid": "prom" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [{ "expr": "histogram_quantile(0.95, sum by (le, cache) (rate(gateway_request_latency_seconds_bucket[5m])))", "legendFormat": "{{cache}}" }]
+    },
+    {
+      "type": "timeseries", "title": "Upstream errors & fallbacks", "gridPos": { "x": 12, "y": 5, "w": 12, "h": 8 },
+      "datasource": { "uid": "prom" },
+      "targets": [
+        { "expr": "sum by (provider, status) (rate(gateway_upstream_errors_total[1m]))", "legendFormat": "error {{provider}} {{status}}" },
+        { "expr": "sum by (to_provider) (rate(gateway_fallbacks_total[1m]))", "legendFormat": "fallback to {{to_provider}}" }
+      ]
+    },
+    {
+      "type": "state-timeline", "title": "Circuit breakers (0 closed, 1 half-open, 2 open)", "gridPos": { "x": 0, "y": 13, "w": 24, "h": 5 },
+      "datasource": { "uid": "prom" },
+      "targets": [{ "expr": "gateway_circuit_state", "legendFormat": "{{provider}}" }]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+# Full local stack: gateway + Redis (shared rate limits) + Prometheus + Grafana.
+#   docker compose up --build
+#   gateway: http://localhost:8080/docs   prometheus: :9090   grafana: :3000 (admin/admin)
+services:
+  gateway:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      GATEWAY_CONFIG_PATH: /app/gateway.demo.yaml
+      GATEWAY_REDIS_URL: redis://redis:6379/0
+      GATEWAY_RL_BACKEND: redis
+    depends_on: [redis]
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    ports: ["3000:3000"]
+    volumes:
+      - ./deploy/grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+      - ./deploy/grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./deploy/grafana/gateway.json:/var/lib/grafana/dashboards/gateway.json:ro

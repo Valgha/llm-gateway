@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.10.7"
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Type-check
+        run: uv run mypy src
+      - name: Test
+        run: uv run pytest -q
+      - name: Benchmark smoke test
+        run: PYTHONPATH=src uv run python bench/run_benchmark.py --requests 200 --latency-ms 20 --out /tmp/results.md
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t llm-gateway .
+      - name: Container smoke test
+        run: |
+          docker run -d --name gw -p 8080:8080 llm-gateway
+          for i in $(seq 1 30); do curl -sf localhost:8080/healthz && break; sleep 1; done
+          curl -sf localhost:8080/v1/chat/completions \
+            -H 'Authorization: Bearer demo-key' -H 'Content-Type: application/json' \
+            -d '{"model":"demo-model","temperature":0,"messages":[{"role":"user","content":"hello"}]}'

@@ -45,7 +45,8 @@ class ModelPrice(BaseModel):
 
 class CacheConfig(BaseModel):
     enabled: bool = True
-    similarity_threshold: float = Field(default=0.92, ge=0.0, le=1.0)
+    # 0.95 is the highest hit rate with zero wrong answers in bench/RESULTS.md (hashing embedder).
+    similarity_threshold: float = Field(default=0.95, ge=0.0, le=1.0)
     ttl_s: int = 3600
     max_entries: int = 10_000
     # Sampling at high temperature is meant to be non-deterministic, so it is never cached.

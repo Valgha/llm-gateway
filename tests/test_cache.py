@@ -10,7 +10,10 @@ def req(content: str, system: str = "Be concise.", **extra: object) -> ChatCompl
         {
             "model": "m",
             "temperature": 0,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}],
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": content},
+            ],
             **extra,
         }
     )
@@ -83,7 +86,9 @@ async def test_namespaces_isolate_system_prompts_and_params() -> None:
     cache = SemanticCache(CacheConfig(), HashingEmbedder(), VectorStore(100, 3600))
     await cache.put(req("Summarise this", system="You are a pirate."), resp("Arr"))
     assert await cache.lookup(req("Summarise this", system="You are a lawyer.")) is None
-    assert await cache.lookup(req("Summarise this", system="You are a pirate.", max_tokens=5)) is None
+    assert (
+        await cache.lookup(req("Summarise this", system="You are a pirate.", max_tokens=5)) is None
+    )
     assert await cache.lookup(req("Summarise this", system="You are a pirate.")) is not None
 
 

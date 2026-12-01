@@ -27,7 +27,9 @@ from gateway.service import CacheMode, GatewayError, GatewayService, Tenant
 log = logging.getLogger("gateway")
 
 
-def _error(status: int, message: str, error_type: str, headers: dict[str, str] | None = None) -> JSONResponse:
+def _error(
+    status: int, message: str, error_type: str, headers: dict[str, str] | None = None
+) -> JSONResponse:
     body = {"error": {"message": message, "type": error_type, "code": status}}
     return JSONResponse(body, status_code=status, headers=headers)
 
@@ -54,7 +56,9 @@ def create_app(
             embedder = OpenAIEmbedder(provider, cfg.cache.embedding_model)
         else:
             embedder = HashingEmbedder()
-        cache = SemanticCache(cfg.cache, embedder, VectorStore(cfg.cache.max_entries, cfg.cache.ttl_s))
+        cache = SemanticCache(
+            cfg.cache, embedder, VectorStore(cfg.cache.max_entries, cfg.cache.ttl_s)
+        )
 
     limiter: RateLimiter | None = None
     if cfg.rate_limit.enabled:

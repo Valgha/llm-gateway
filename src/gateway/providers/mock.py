@@ -13,7 +13,13 @@ from collections.abc import AsyncIterator
 
 from gateway.config import ProviderConfig
 from gateway.providers.base import Provider, ProviderError
-from gateway.schemas import ChatCompletionRequest, ChatCompletionResponse, ChatMessage, Choice, Usage
+from gateway.schemas import (
+    ChatCompletionRequest,
+    ChatCompletionResponse,
+    ChatMessage,
+    Choice,
+    Usage,
+)
 from gateway.tokens import estimate_prompt_tokens, estimate_text_tokens
 
 

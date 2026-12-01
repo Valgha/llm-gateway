@@ -61,7 +61,9 @@ class Outcome:
         if self.provider:
             headers["x-gateway-provider"] = self.provider
         if self.decision is not None:
-            headers["x-ratelimit-remaining-requests"] = str(max(0, self.decision.remaining_requests))
+            headers["x-ratelimit-remaining-requests"] = str(
+                max(0, self.decision.remaining_requests)
+            )
             headers["x-ratelimit-remaining-tokens"] = str(max(0, self.decision.remaining_tokens))
         return headers
 
@@ -275,13 +277,16 @@ class GatewayService:
             yield "data: [DONE]\n\n"
             text = "".join(parts)
             usage = Usage(
-                prompt_tokens=estimate_prompt_tokens(req), completion_tokens=estimate_text_tokens(text)
+                prompt_tokens=estimate_prompt_tokens(req),
+                completion_tokens=estimate_text_tokens(text),
             )
             usage.total_tokens = usage.prompt_tokens + usage.completion_tokens
             await self._reconcile(tenant, estimate, usage.total_tokens)
             self._account(req.model, opened.target.model, usage)
             if outcome.cache == "miss" and self.cache is not None:
-                await self.cache.put(req, _as_response(completion_id, created, opened.target.model, text, usage))
+                await self.cache.put(
+                    req, _as_response(completion_id, created, opened.target.model, text, usage)
+                )
                 self.metrics.cache_entries.set(len(self.cache.store))
             self.metrics.request_latency.labels(req.model, outcome.cache).observe(
                 time.perf_counter() - started

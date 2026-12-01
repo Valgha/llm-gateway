@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import re
 import zlib
 from typing import Protocol
@@ -22,7 +23,8 @@ class Embedder(Protocol):
 def _normalise(rows: np.ndarray) -> np.ndarray:
     norms = np.linalg.norm(rows, axis=1, keepdims=True)
     norms[norms == 0] = 1.0
-    return (rows / norms).astype(np.float32)
+    normalised: np.ndarray = (rows / norms).astype(np.float32)
+    return normalised
 
 
 class HashingEmbedder:
@@ -40,7 +42,7 @@ class HashingEmbedder:
     def _features(self, text: str) -> list[tuple[str, float]]:
         words = _TOKEN.findall(text.lower())
         features: list[tuple[str, float]] = [(f"w:{w}", 1.0) for w in words]
-        features += [(f"b:{a}_{b}", 1.0) for a, b in zip(words, words[1:], strict=False)]
+        features += [(f"b:{a}_{b}", 1.0) for a, b in itertools.pairwise(words)]
         joined = " ".join(words)
         lo, hi = self.ngram_range
         for n in range(lo, hi + 1):

@@ -12,7 +12,10 @@ class Metrics:
         self.registry = registry or CollectorRegistry()
         r = self.registry
         self.requests = Counter(
-            "gateway_requests_total", "Chat requests by route and outcome", ["route", "status"], registry=r
+            "gateway_requests_total",
+            "Chat requests by route and outcome",
+            ["route", "status"],
+            registry=r,
         )
         self.request_latency = Histogram(
             "gateway_request_latency_seconds",
@@ -42,15 +45,26 @@ class Metrics:
         )
         self.cost = Counter("gateway_cost_usd_total", "Upstream spend (USD)", ["route"], registry=r)
         self.cost_saved = Counter(
-            "gateway_cost_saved_usd_total", "Spend avoided by cache hits (USD)", ["route"], registry=r
+            "gateway_cost_saved_usd_total",
+            "Spend avoided by cache hits (USD)",
+            ["route"],
+            registry=r,
         )
         self.fallbacks = Counter(
-            "gateway_fallbacks_total", "Fallbacks to a secondary target", ["route", "to_provider"], registry=r
+            "gateway_fallbacks_total",
+            "Fallbacks to a secondary target",
+            ["route", "to_provider"],
+            registry=r,
         )
         self.rate_limited = Counter(
-            "gateway_rate_limited_total", "Requests rejected by rate limiting", ["tenant"], registry=r
+            "gateway_rate_limited_total",
+            "Requests rejected by rate limiting",
+            ["tenant"],
+            registry=r,
         )
         self.breaker_state = Gauge(
             "gateway_circuit_state", "0=closed 1=half_open 2=open", ["provider"], registry=r
         )
-        self.cache_entries = Gauge("gateway_cache_entries", "Entries in the semantic cache", registry=r)
+        self.cache_entries = Gauge(
+            "gateway_cache_entries", "Entries in the semantic cache", registry=r
+        )
